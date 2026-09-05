@@ -43,4 +43,5 @@ Route::prefix('notes')->middleware('auth:sanctum')->group(function () {
 
 Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::get('/users', [AdminController::class, 'users']);
+    Route::get('/notes', [AdminController::class, 'notes']);
 });

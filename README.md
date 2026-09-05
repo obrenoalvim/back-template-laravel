@@ -75,6 +75,13 @@ Verification and password-reset mail go through Laravel's built-in notifications
 
 `app/Http/Controllers/NotesController.php` + `app/Models/Note.php` (owned by the authenticated user, Form-Request-validated, full CRUD) is the reference implementation to copy for your first real feature. Delete it once you don't need the reference (drop the `notes` migration/model/controller/requests, generate a migration to drop the table).
 
+## N+1 query guard
+
+`GET /api/admin/notes` (`AdminController::notes()`) lists every note with its owner's email, loaded via `Note::with('user:id,email')->get()` instead of fetching the owner inside a loop. Two defenses keep it that way:
+
+- `Model::preventLazyLoading()` is enabled outside production (`AppServiceProvider::boot()`): any code path that touches a relation without eager loading it throws immediately, in dev and in tests, instead of quietly firing one extra query per row.
+- `tests/Feature/AdminNotesQueryCountTest.php` counts actual SQL queries with `DB::listen()` and asserts the count stays fixed (2: one for notes, one `WHERE IN` for owners) whether there's 1 note or 10. If `with('user')` is ever removed, that assertion fails before it reaches production.
+
 ## API documentation
 
 OpenAPI docs are generated from `zircote/swagger-php` attributes (`#[OA\...]`) on controllers, via [L5-Swagger](https://github.com/DarkaOnLine/L5-Swagger). With the app running, open `/api/documentation` for the interactive Swagger UI: `http://localhost:8000/api/documentation` via `composer dev`, `http://localhost:8080/api/documentation` via Docker. Use the "Authorize" button with a Sanctum token from `/api/auth/login` to try protected routes (`notes`, `account`, `auth/logout`, `auth/email/resend`).

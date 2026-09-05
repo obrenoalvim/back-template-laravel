@@ -75,6 +75,13 @@ Email de verificação e reset de senha passam pelas notifications nativas do La
 
 `app/Http/Controllers/NotesController.php` + `app/Models/Note.php` (pertence ao usuário autenticado, validado via Form Request, CRUD completo) é a implementação de referência pra copiar na tua primeira feature de verdade. Apaga depois que não precisar mais da referência (remove a migration/model/controller/requests de `notes`, gera uma migration pra dropar a tabela).
 
+## Guarda contra N+1
+
+`GET /api/admin/notes` (`AdminController::notes()`) lista todas as notas com o email de quem é dono, carregado via `Note::with('user:id,email')->get()` em vez de buscar o dono dentro de um loop. Duas defesas mantêm isso assim:
+
+- `Model::preventLazyLoading()` fica ligado fora de produção (`AppServiceProvider::boot()`): qualquer código que acessar uma relação sem eager loading quebra na hora, em dev e nos testes, em vez de silenciosamente disparar uma query extra por linha.
+- `tests/Feature/AdminNotesQueryCountTest.php` conta as queries SQL de verdade com `DB::listen()` e garante que o total fica fixo (2: uma pra notas, um `WHERE IN` pros donos) tanto com 1 nota quanto com 10. Se alguém tirar o `with('user')`, essa asserção quebra antes de chegar em produção.
+
 ## Documentação da API
 
 Docs OpenAPI gerados a partir de atributos `zircote/swagger-php` (`#[OA\...]`) nos controllers, via [L5-Swagger](https://github.com/DarkaOnLine/L5-Swagger). Com o app rodando, abre `/api/documentation` pro Swagger UI interativo: `http://localhost:8000/api/documentation` via `composer dev`, `http://localhost:8080/api/documentation` via Docker. Usa o botão "Authorize" com um token Sanctum de `/api/auth/login` pra testar as rotas protegidas (`notes`, `account`, `auth/logout`, `auth/email/resend`).

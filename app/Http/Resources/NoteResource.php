@@ -22,6 +22,7 @@ class NoteResource extends JsonResource
             'id' => $this->resource->id,
             'title' => $this->resource->title,
             'content' => $this->resource->content,
+            'owner_email' => $this->whenLoaded('user', fn () => $this->resource->user->email),
             'created_at' => $this->resource->created_at?->toIso8601String(),
             'updated_at' => $this->resource->updated_at?->toIso8601String(),
         ];
