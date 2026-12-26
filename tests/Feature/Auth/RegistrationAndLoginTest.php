@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 it('registers a user, hashes the password, and returns a usable token', function () {
@@ -26,6 +27,23 @@ it('registers a user, hashes the password, and returns a usable token', function
         ->getJson('/api/account/')
         ->assertOk()
         ->assertJsonPath('user.email', 'ana@example.com');
+});
+
+it('rejects a registration that loses the race for the same email', function () {
+    User::creating(fn (User $user) => DB::table('users')->insert([
+        'name' => 'Rival',
+        'email' => $user->email,
+        'password' => 'hash',
+    ]));
+
+    $this->postJson('/api/auth/register', [
+        'name' => 'Someone',
+        'email' => 'race@example.com',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ])->assertStatus(422)
+        ->assertJsonPath('error.code', 'validation_error')
+        ->assertJsonStructure(['error' => ['details' => ['email']]]);
 });
 
 it('rejects a duplicate email on register with a validation error', function () {
