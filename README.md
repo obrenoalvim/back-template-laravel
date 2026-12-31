@@ -2,6 +2,8 @@ English | [Português](README.pt.md)
 
 # back-template-laravel
 
+<img src=".github/social-preview.png" alt="back-template-laravel: Laravel starter, ready to build on." width="860">
+
 [![CI](https://github.com/obrenoalvim/back-template-laravel/actions/workflows/ci.yml/badge.svg)](https://github.com/obrenoalvim/back-template-laravel/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Production-ready base template for new backend projects: Laravel 13 (PHP 8.4), PostgreSQL + Eloquent, Sanctum token auth with email verification/password reset/rate limiting, transactional mail with a console fallback, structured logging, a full example CRUD resource (`notes`), and Docker + CI wired end to end.
