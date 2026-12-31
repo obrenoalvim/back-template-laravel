@@ -42,3 +42,7 @@ it("404s (not 403) on another user's note — no existence leak", function () {
 
     expect(Note::find($note->id))->not->toBeNull();
 });
+
+it('404s on an id that is not a valid number', function (string $id) {
+    ($this->auth)()->getJson("/api/notes/{$id}")->assertStatus(404)->assertJsonPath('error.code', 'not_found');
+})->with(['abc', '1abc', '99999999999999999999']);

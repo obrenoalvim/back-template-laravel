@@ -33,7 +33,7 @@ Route::prefix('account')->middleware('auth:sanctum')->group(function () {
     Route::delete('/', [AccountController::class, 'destroy']);
 });
 
-Route::prefix('notes')->middleware('auth:sanctum')->group(function () {
+Route::prefix('notes')->middleware('auth:sanctum')->where(['note' => '[0-9]{1,18}'])->group(function () {
     Route::get('/', [NotesController::class, 'index']);
     Route::post('/', [NotesController::class, 'store']);
     Route::get('/{note}', [NotesController::class, 'show']);
